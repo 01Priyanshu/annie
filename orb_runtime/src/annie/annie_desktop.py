@@ -1143,7 +1143,7 @@ def float_hud(on: bool) -> None:
 
 def orb_frames(state: str, size: int):
     """The floating orb: loops rendered from the HUD's v3 neural orb (scripts/make_widget_orb.py)."""
-    from PIL import Image, ImageOps, ImageSequence
+    from PIL import Image, ImageSequence
 
     look = {
         "follow": "hearing",
@@ -1155,14 +1155,6 @@ def orb_frames(state: str, size: int):
     with Image.open(Path(__file__).with_name("widget_orb") / f"{look}.webp") as im:
         for f in ImageSequence.Iterator(im):
             f = f.convert("RGBA").resize((size, size), Image.LANCZOS)
-            if state in (
-                "starting",
-                "paused",
-            ):  # grey while starting up or with the mic off
-                f = Image.merge(
-                    "RGBA",
-                    (*ImageOps.grayscale(f).convert("RGB").split(), f.getchannel("A")),
-                )
             frames.append(f)
     return frames
 
@@ -1179,7 +1171,7 @@ def widget_label_font(size: int) -> tuple[str, int, str]:
 
 
 class Widget:
-    """Small always-on-top orb: dim when idle, bright while you talk to Annie. Click = open Annie, drag = move."""
+    """Red, caption-free desktop orb. Click = open Annie, drag = move."""
 
     KEY = "#010203"  # this colour is see-through on Windows (a dark square on Linux)
     ALPHA = {
@@ -1214,26 +1206,16 @@ class Widget:
         if IS_WIN:  # Tk has no see-through colour on X11
             self.win.attributes("-transparentcolor", self.KEY)
         self.win.configure(bg=self.KEY)
-        self.LABEL_H = round(self.SIZE * 0.3)
         self.canvas = tk.Canvas(
             self.win,
             width=self.SIZE,
-            height=self.SIZE + self.LABEL_H,
+            height=self.SIZE,
             bg=self.KEY,
             highlightthickness=0,
             bd=0,
         )
         self.canvas.pack()
         self.img = self.canvas.create_image(0, 0, anchor="nw")
-        # "ANNIE" under the orb — shadow first for legibility on any wallpaper.
-        font = widget_label_font(self.SIZE)
-        ty = self.SIZE + self.LABEL_H // 2
-        self.canvas.create_text(
-            self.SIZE // 2 + 1, ty + 1, text="ANNIE", fill="#1a0202", font=font
-        )
-        self.canvas.create_text(
-            self.SIZE // 2, ty, text="ANNIE", fill="#ff3b2e", font=font
-        )
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         x, y = app.s.get("widget_pos") or (sw - self.SIZE - 24, sh - self.SIZE - 90)
         # keep it on screen, counting every monitor (the virtual desktop)
@@ -1246,7 +1228,7 @@ class Widget:
             min(max(vx, x), vx + vw - self.SIZE),
             min(max(vy, y), vy + vh - self.SIZE),
         )
-        self.win.geometry(f"{self.SIZE}x{self.SIZE + self.LABEL_H}+{x}+{y}")
+        self.win.geometry(f"{self.SIZE}x{self.SIZE}+{x}+{y}")
         self.frames: dict[str, list] = {}
         self.tick, self.press, self.shown = 0, None, None
         # Rendering all looks takes a few seconds, so do it off the UI thread.

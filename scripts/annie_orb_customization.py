@@ -16,6 +16,26 @@ def customize(target: Path, root: Path):
     change("src/annie/first_run.py", 'DEFAULT_LOCAL_MODEL = "qwen3.5:2b"', 'DEFAULT_LOCAL_MODEL = "qwen3:4b-instruct"')
     change("src/annie/server/annie_brain.py", '    base, key_name, default = PROVIDERS[name]', '    base, key_name, default = PROVIDERS[name]\n    if name == "custom" and not default:\n        default = os.environ.get("ANNIE_BRAIN_MODEL", "qwen3:4b-instruct")')
     desktop = "src/annie/annie_desktop.py"
+    # Keep the floating orb red and remove only its drawn name/caption strip.
+    change(desktop, 'from PIL import Image, ImageOps, ImageSequence', 'from PIL import Image, ImageSequence')
+    change(desktop, '''            if state in (
+                "starting",
+                "paused",
+            ):  # grey while starting up or with the mic off
+                f = Image.merge(
+                    "RGBA",
+                    (*ImageOps.grayscale(f).convert("RGB").split(), f.getchannel("A")),
+                )
+''', '')
+    path = target / desktop
+    text = path.read_text(encoding="utf-8")
+    caption_start = text.index('        # "ANNIE" under the orb')
+    caption_end = text.index('        sw, sh =', caption_start)
+    text = text[:caption_start] + text[caption_end:]
+    text = text.replace('        self.LABEL_H = round(self.SIZE * 0.3)\n', '')
+    text = text.replace('self.SIZE + self.LABEL_H', 'self.SIZE')
+    text = text.replace('Small always-on-top orb: dim when idle, bright while you talk to Annie.', 'Red, caption-free desktop orb.')
+    path.write_text(text, encoding="utf-8")
     change(desktop, '        while not self.restart.is_set():\n            if not s["mic"] and pick_mic("") != getattr(self, "device", None):\n                log.info("Default microphone changed; reopening capture")\n                return', '        next_device_check = 0.0\n        while not self.restart.is_set():\n            if not s["mic"] and time.monotonic() >= next_device_check:\n                next_device_check = time.monotonic() + 2.0\n                if pick_mic("") != getattr(self, "device", None):\n                    log.info("Default microphone changed; reopening capture")\n                    return')
     change(desktop, '            self._sapi = comtypes.client.CreateObject("SAPI.SpVoice")', '''            self._sapi = comtypes.client.CreateObject("SAPI.SpVoice")
             for token in self._sapi.GetVoices():
