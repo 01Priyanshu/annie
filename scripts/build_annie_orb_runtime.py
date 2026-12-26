@@ -170,7 +170,7 @@ def _piper(text: str, path: str) -> tuple[np.ndarray, int]:
     import runpy
     runpy.run_path(str(root / "scripts/annie_orb_customization.py"))["customize"](target, root)
     shutil.copy2(root / "scripts/orb_checks/test_annie_orb_custom.py", target / "tests/test_annie_orb_custom.py")
-    source_files += ["orb_runtime/UPSTREAM.md", "orb_runtime/ANNIE_CHANGES.md", "orb_runtime/tests/test_annie_orb_custom.py", "orb_runtime/SOURCE_FILES.json"]
+    source_files += ["orb_runtime/Start Annie.cmd", "orb_runtime/UPSTREAM.md", "orb_runtime/ANNIE_CHANGES.md", "orb_runtime/tests/test_annie_orb_custom.py", "orb_runtime/SOURCE_FILES.json"]
     (target / "SOURCE_FILES.json").write_text(json.dumps(sorted(source_files), indent=2), encoding="utf-8")
     print(f"Prepared {sum(p.is_file() for p in target.rglob('*'))} runtime files from {REVISION}.")
 
