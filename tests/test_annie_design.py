@@ -38,4 +38,7 @@ def test_startup_and_public_instructions_use_annie():
         assert "Annie" in text
         assert "Sanae" not in text
     assert "avatar/annie.vrm" in (ROOT / "profiles/annie.yaml").read_text(encoding="utf-8")
-    assert "-m annie.app" in (ROOT / "start_annie.bat").read_text(encoding="utf-8")
+    assert 'call "orb_runtime\\Start Annie.cmd"' in (ROOT / "start_annie.bat").read_text(encoding="utf-8")
+    launcher = ROOT / "orb_runtime" / "Start Annie.cmd"
+    assert "-m annie.launcher" in launcher.read_text(encoding="utf-8")
+    assert "-m annie.app" in (ROOT / "start_annie_legacy.bat").read_text(encoding="utf-8")
