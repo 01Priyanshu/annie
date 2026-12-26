@@ -1,6 +1,11 @@
 name: Prepare Annie orb migration
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Commit the tested source import to the Annie review branch (requires owner approval)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -45,3 +50,44 @@ jobs:
           path: |
             annie-orb-source.tar.gz
             annie-orb-source-manifest.json
+  publish:
+    if: inputs.publish && github.ref_name == 'annie-orb-engine'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: annie-orb-reviewed-source
+      - name: Verify and commit the tested source only
+        env:
+          REVIEW_BRANCH: annie-orb-engine
+        run: |
+          python - <<'PY'
+          import hashlib, json, tarfile
+          from pathlib import Path
+          allowed = {'annie.bat', 'start_annie.bat', 'start_annie_legacy.bat', 'profiles/annie.yaml'}
+          with tarfile.open('annie-orb-source.tar.gz') as archive:
+              for member in archive.getmembers():
+                  name = member.name
+                  if not member.isfile() or not (name.startswith('orb_runtime/') or name in allowed):
+                      raise RuntimeError('Unexpected archive entry: ' + name)
+              archive.extractall(filter='data')
+          manifest = json.loads(Path('annie-orb-source-manifest.json').read_text())
+          for name, digest in manifest.items():
+              if not (name.startswith('orb_runtime/') or name in allowed):
+                  raise RuntimeError('Unexpected manifest path: ' + name)
+              if hashlib.sha256(Path(name).read_bytes()).hexdigest() != digest:
+                  raise RuntimeError('Source changed: ' + name)
+          Path('annie-orb-source-paths.txt').write_bytes(b'\0'.join(name.encode() for name in manifest))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f --pathspec-from-file=annie-orb-source-paths.txt --pathspec-file-nul
+          git diff --cached --quiet && exit 0
+          git commit -m 'Import tested Annie orb engine and Pilot runtime'
+          git push origin "HEAD:refs/heads/$REVIEW_BRANCH"
