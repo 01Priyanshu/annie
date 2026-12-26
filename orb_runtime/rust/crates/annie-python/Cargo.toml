@@ -1,0 +1,32 @@
+[package]
+name = "openjarvis-python"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "openjarvis_rust"
+crate-type = ["cdylib"]
+
+[dependencies]
+openjarvis-core = { path = "../annie-core" }
+openjarvis-engine = { path = "../annie-engine" }
+openjarvis-security = { path = "../annie-security" }
+openjarvis-tools = { path = "../annie-tools" }
+openjarvis-agents = { path = "../annie-agents" }
+openjarvis-traces = { path = "../annie-traces" }
+openjarvis-telemetry = { path = "../annie-telemetry" }
+openjarvis-learning = { path = "../annie-learning" }
+openjarvis-mcp = { path = "../annie-mcp" }
+openjarvis-sessions = { path = "../annie-sessions" }
+openjarvis-workflow = { path = "../annie-workflow" }
+openjarvis-skills = { path = "../annie-skills" }
+openjarvis-recipes = { path = "../annie-recipes" }
+openjarvis-templates = { path = "../annie-templates" }
+openjarvis-a2a = { path = "../annie-a2a" }
+openjarvis-scheduler = { path = "../annie-scheduler" }
+pyo3 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+once_cell = { workspace = true }
+parking_lot = { workspace = true }
