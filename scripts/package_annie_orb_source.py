@@ -11,6 +11,8 @@ files += ['annie.bat', 'start_annie.bat', 'start_annie_legacy.bat', 'profiles/an
 files = sorted(set(files))
 if not any(name == 'orb_runtime/src/annie/annie_desktop.py' for name in files):
     raise RuntimeError('No generated runtime source')
+if 'orb_runtime/Start Annie.cmd' not in files:
+    raise RuntimeError('The Windows runtime launcher is missing from the source manifest')
 for name in files:
     parts = Path(name).parts
     if any(p in {'.venv', 'node_modules', '__pycache__', '.git'} for p in parts):
